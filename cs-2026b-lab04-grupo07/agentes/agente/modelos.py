@@ -22,11 +22,15 @@ class Modelo(ABC):
 
 
 class ModeloGrabado(Modelo):
-    """Reproduce una secuencia determinista de decisiones grabadas en un archivo JSON."""
+    """Reproduce una secuencia determinista de decisiones grabadas (archivo JSON o lista)."""
 
-    def __init__(self, ruta_trayectoria: str | pathlib.Path) -> None:
-        self.ruta = pathlib.Path(ruta_trayectoria)
-        self._decisiones: list[Any] = json.loads(self.ruta.read_text(encoding="utf-8"))
+    def __init__(self, fuente: str | pathlib.Path | list[Any]) -> None:
+        if isinstance(fuente, list):
+            self.ruta: pathlib.Path | None = None
+            self._decisiones: list[Any] = list(fuente)
+        else:
+            self.ruta = pathlib.Path(fuente)
+            self._decisiones = json.loads(self.ruta.read_text(encoding="utf-8"))
         self._indice = 0
 
     def decidir(self, historial: list[dict[str, str]]) -> Any:

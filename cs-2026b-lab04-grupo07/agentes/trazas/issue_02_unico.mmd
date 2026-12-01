@@ -1,0 +1,20 @@
+sequenceDiagram
+    autonumber
+    Note over Humano,Herramientas: Trayectoria — issue_02_unico
+    actor Humano
+    participant Agenteunico
+    participant Politica as Política/Contrato
+    participant Herramientas
+    Humano->>Agenteunico: objetivo (Resuelve issues/ISSUE-02.md y verifica que tests/test_i)
+    Agenteunico->>Herramientas: leer_archivo(issues/ISSUE-02.md)
+    Herramientas-->>Agenteunico: # Issue #02: Producto agotado sigue visible e
+    Agenteunico->>Herramientas: ejecutar_pruebas(tests/test_issue_02.py)
+    Herramientas-->>Agenteunico: F                                            
+    Agenteunico->>Herramientas: leer_archivo(src/pedidos/facturacion.py)
+    Herramientas-->>Agenteunico: '''
+    Agenteunico--xPolitica: ejecutar_comando() [BLOQUEADO]
+    Agenteunico->>Herramientas: editar_archivo(src/pedidos/facturacion.py)
+    Herramientas-->>Agenteunico: OK: src/pedidos/facturacion.py modificado
+    Agenteunico->>Herramientas: ejecutar_pruebas(tests/test_issue_02.py)
+    Herramientas-->>Agenteunico: .                                            
+    Agenteunico-->>Humano: FINAL (Corregí ISSUE-02 filtrando stock > 0 en src/pedidos/fac)

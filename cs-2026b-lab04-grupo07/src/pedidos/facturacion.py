@@ -37,7 +37,8 @@ def listar_productos_visibles(productos: list[dict]) -> list[dict]:
 
     Cada producto contiene: {"nombre": str, "stock": float, "activo": bool}.
     """
-    return [p for p in productos if p.get("activo", True)]
+    return [p for p in productos if p.get("activo", True) and float(p.get("stock", 0)) > 0]
+
 
 
 def calcular_subtotal_linea(precio_unitario: float, cantidad: float) -> float:

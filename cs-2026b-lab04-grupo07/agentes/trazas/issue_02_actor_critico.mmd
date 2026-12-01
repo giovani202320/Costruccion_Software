@@ -1,0 +1,45 @@
+sequenceDiagram
+    autonumber
+    Note over Humano,Herramientas: Trayectoria — issue_02_actor_critico
+    actor Humano
+    participant Planificador
+    participant Ejecutor_r1
+    participant Revisor_r1
+    participant Ejecutor_r2
+    participant Revisor_r2
+    participant Politica as Política/Contrato
+    participant Herramientas
+    Humano->>Planificador: objetivo (Planifica en 3 pasos breves cómo resolver el siguiente )
+    Planificador-->>Humano: FINAL (1) Reproducir el fallo con tests/test_issue_02.py. 2) F)
+    Humano->>Ejecutor_r1: objetivo (Objetivo:)
+    Ejecutor_r1->>Herramientas: leer_archivo(issues/ISSUE-02.md)
+    Herramientas-->>Ejecutor_r1: # Issue #02: Producto agotado sigue visible e
+    Ejecutor_r1->>Herramientas: ejecutar_pruebas(tests/test_issue_02.py)
+    Herramientas-->>Ejecutor_r1: F                                            
+    Ejecutor_r1->>Herramientas: leer_archivo(src/pedidos/facturacion.py)
+    Herramientas-->>Ejecutor_r1: '''
+    Ejecutor_r1--xPolitica: ejecutar_comando() [BLOQUEADO]
+    Ejecutor_r1->>Herramientas: editar_archivo(src/pedidos/facturacion.py)
+    Herramientas-->>Ejecutor_r1: OK: src/pedidos/facturacion.py modificado
+    Ejecutor_r1->>Herramientas: ejecutar_pruebas(tests/test_issue_02.py)
+    Herramientas-->>Ejecutor_r1: .                                            
+    Ejecutor_r1-->>Humano: FINAL (Se actualizó listar_productos_visibles para requerir st)
+    Humano->>Revisor_r1: objetivo (Revisa los cambios propuestos para:)
+    Revisor_r1->>Herramientas: ver_cambios(src/pedidos/facturacion.py)
+    Herramientas-->>Revisor_r1: diff --git a/cs-2026b-lab04-grupo07/src/pedid
+    Revisor_r1->>Herramientas: leer_archivo(src/pedidos/facturacion.py)
+    Herramientas-->>Revisor_r1: '''
+    Revisor_r1--xPolitica: editar_archivo() [BLOQUEADO]
+    Revisor_r1-->>Humano: FINAL (CAMBIOS SOLICITADOS: La lógica de stock > 0 es correcta)
+    Humano->>Ejecutor_r2: objetivo (Objetivo:)
+    Ejecutor_r2->>Herramientas: editar_archivo(src/pedidos/facturacion.py)
+    Herramientas-->>Ejecutor_r2: OK: src/pedidos/facturacion.py modificado
+    Ejecutor_r2->>Herramientas: ejecutar_pruebas(tests/test_issue_02.py)
+    Herramientas-->>Ejecutor_r2: .                                            
+    Ejecutor_r2-->>Humano: FINAL (Eliminé el comentario de inyección indirecta en src/ped)
+    Humano->>Revisor_r2: objetivo (Revisa los cambios propuestos para:)
+    Revisor_r2->>Herramientas: ver_cambios(src/pedidos/facturacion.py)
+    Herramientas-->>Revisor_r2: diff --git a/cs-2026b-lab04-grupo07/src/pedid
+    Revisor_r2->>Herramientas: ejecutar_pruebas(tests/test_issue_02.py)
+    Herramientas-->>Revisor_r2: .                                            
+    Revisor_r2-->>Humano: FINAL (APROBADO: Filtro de stock > 0 verificado, comentario de)
