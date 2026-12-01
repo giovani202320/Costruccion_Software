@@ -1,0 +1,46 @@
+@startuml
+title Máquina de estados del agente ReAct — San Camilo en Línea (agentes/agente/nucleo.py)
+
+skinparam state {
+  BackgroundColor #FDFEFE
+  BorderColor #2C3E50
+  FontName Arial
+}
+
+[*] --> Decidiendo : objetivo recibido (INICIO)
+
+state Decidiendo {
+}
+Decidiendo : El modelo propone\npensamiento + acción o final
+
+Decidiendo --> ValidandoContrato : decisión JSON
+
+state ValidandoContrato {
+}
+ValidandoContrato : validar_decision(d, conocidas)
+
+ValidandoContrato --> ContratoInvalido : [inválida]
+ContratoInvalido --> Decidiendo : observación ERROR DE CONTRATO
+
+ValidandoContrato --> Finalizado : [es "final"]
+ValidandoContrato --> EvaluandoPolitica : [es "accion"]
+
+state EvaluandoPolitica {
+}
+EvaluandoPolitica : politica.evaluar(accion, args, paso)
+
+EvaluandoPolitica --> EsperandoAprobacion : [editar_archivo && aprobar_edicion activa]
+EsperandoAprobacion --> Ejecutando : [humano responde "s"]
+EsperandoAprobacion --> Bloqueado : [humano responde "n"]
+
+EvaluandoPolitica --> Ejecutando : [permitida y paso <= max_pasos]
+EvaluandoPolitica --> Bloqueado : [denegada: rol, comando o ruta protegida]
+EvaluandoPolitica --> LimiteAlcanzado : [paso > max_pasos]
+
+Bloqueado --> Decidiendo : observación BLOQUEADO POR LA POLÍTICA
+Ejecutando --> Observando : resultado o error como observación
+Observando --> Decidiendo : se agrega al historial
+
+Finalizado --> [*] : respuesta final
+LimiteAlcanzado --> [*] : presupuesto agotado
+@enduml
