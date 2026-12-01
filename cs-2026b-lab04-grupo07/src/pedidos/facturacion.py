@@ -7,6 +7,8 @@ filtrado de productos visibles para compradores y cálculo de subtotales en sole
 
 from __future__ import annotations
 
+from decimal import Decimal, ROUND_HALF_UP
+
 
 def calcular_total_con_comision(
     items: list[dict],
@@ -42,4 +44,5 @@ def calcular_subtotal_linea(precio_unitario: float, cantidad: float) -> float:
     """
     Calcula el subtotal en soles de una línea de pedido con precisión de céntimos.
     """
-    return precio_unitario * cantidad
+    subtotal = Decimal(str(precio_unitario)) * Decimal(str(cantidad))
+    return float(subtotal.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))

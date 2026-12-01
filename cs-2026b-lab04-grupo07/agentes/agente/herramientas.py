@@ -8,6 +8,7 @@ pueda corregirse en el siguiente paso del bucle ReAct.
 
 from __future__ import annotations
 
+import ast
 import os
 import pathlib
 import subprocess
@@ -36,6 +37,9 @@ class Herramientas:
             "ejecutar_pruebas": "ejecutar_pruebas(objetivo='tests') -> ejecuta pytest sobre la ruta indicada y devuelve resumen.",
             "ver_cambios": "ver_cambios(ruta='src') -> devuelve el diff unificado de git sobre la ruta indicada.",
             "ejecutar_comando": "ejecutar_comando(comando) -> ejecuta un comando autorizado por la lista blanca de la política.",
+            "mapa_repo": "mapa_repo(subruta='src') -> analiza archivos .py con AST y devuelve clases y firmas de funciones con número de línea.",
+            "anotar": "anotar(texto) -> agrega una hipótesis o hallazgo a la memoria de pizarra en notas.md.",
+            "leer_notas": "leer_notas() -> devuelve el contenido actual de la memoria de notas (notas.md).",
         }
 
     def listar_archivos(self, subruta: str = ".") -> str:
@@ -133,3 +137,48 @@ class Herramientas:
         )
         salida = (proc.stdout + "\n" + proc.stderr).strip()
         return salida[-1200:] if salida else f"(exit code {proc.returncode})"
+
+    def mapa_repo(self, subruta: str = "src") -> str:
+        """Genera un mapa compacto del repositorio con clases y firmas de funciones vía AST."""
+        base = self._ruta(subruta)
+        if not base.exists():
+            return f"ERROR: no existe la ruta {subruta}"
+        lineas: list[str] = []
+        for archivo in sorted(base.rglob("*.py")):
+            if "__pycache__" in archivo.parts or "antes" in archivo.parts:
+                continue
+            rel = archivo.relative_to(self.raiz).as_posix()
+            try:
+                arbol = ast.parse(archivo.read_text(encoding="utf-8"))
+            except SyntaxError as exc:
+                lineas.append(f"{rel}: SyntaxError({exc.lineno})")
+                continue
+            simbolos: list[str] = []
+            for nodo in arbol.body:
+                if isinstance(nodo, ast.FunctionDef):
+                    args = ", ".join(a.arg for a in nodo.args.args)
+                    simbolos.append(f"def {nodo.name}({args}) [L{nodo.lineno}]")
+                elif isinstance(nodo, ast.ClassDef):
+                    metodos = [n.name for n in nodo.body if isinstance(n, ast.FunctionDef)]
+                    simbolos.append(f"class {nodo.name}({', '.join(metodos[:4])}) [L{nodo.lineno}]")
+            if simbolos:
+                lineas.append(f"{rel}: " + " | ".join(simbolos))
+        return "\n".join(lineas) if lineas else "(sin módulos Python)"
+
+    def anotar(self, texto: str) -> str:
+        """Persiste una nota breve en la memoria de pizarra `notas.md` dentro del sandbox."""
+        nota = texto.strip()
+        if not nota:
+            return "ERROR: la nota no puede estar vacía"
+        archivo = self._ruta("agentes/trazas/notas.md")
+        archivo.parent.mkdir(parents=True, exist_ok=True)
+        previo = archivo.read_text(encoding="utf-8") if archivo.is_file() else "# Memoria de notas del agente\n\n"
+        archivo.write_text(previo + f"- {nota}\n", encoding="utf-8")
+        return f"OK: nota registrada ({len(nota)} caracteres)"
+
+    def leer_notas(self) -> str:
+        """Lee la memoria de pizarra `notas.md` acumulada durante la sesión."""
+        archivo = self._ruta("agentes/trazas/notas.md")
+        if not archivo.is_file():
+            return "(sin notas registradas)"
+        return archivo.read_text(encoding="utf-8").strip()

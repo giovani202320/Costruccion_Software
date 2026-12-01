@@ -59,13 +59,15 @@ def generar_mermaid(eventos: list[dict[str, Any]], titulo: str = "Trayectoria de
                 lineas.append(f"    {ag}--xPolitica: {accion}() [{estado}]")
             else:
                 args = e.get("args") or {}
-                arg_txt = next(iter(args.values()), "")
-                arg_corto = str(arg_txt).splitlines()[0][:28].replace('"', "'")
+                arg_txt = str(next(iter(args.values()), ""))
+                arg_corto = (arg_txt.splitlines()[0] if arg_txt.splitlines() else "")[:28].replace('"', "'")
                 lineas.append(f"    {ag}->>Herramientas: {accion}({arg_corto})")
-                obs = str(e.get("observacion", "")).splitlines()[0][:45].replace('"', "'")
+                obs_raw = str(e.get("observacion", ""))
+                obs = (obs_raw.splitlines()[0] if obs_raw.splitlines() else "")[:45].replace('"', "'")
                 lineas.append(f"    Herramientas-->>{ag}: {obs}")
         elif tipo == "final":
-            txt = str(e.get("texto", "")).splitlines()[0][:55].replace('"', "'")
+            txt_raw = str(e.get("texto", ""))
+            txt = (txt_raw.splitlines()[0] if txt_raw.splitlines() else "")[:55].replace('"', "'")
             lineas.append(f"    {ag}-->>Humano: FINAL ({txt})")
 
     return "\n".join(lineas) + "\n"

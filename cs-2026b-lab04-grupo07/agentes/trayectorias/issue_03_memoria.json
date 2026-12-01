@@ -1,0 +1,57 @@
+[
+  {
+    "pensamiento": "Uso mapa_repo('src/pedidos') para ubicar de inmediato la firma y línea de calcular_subtotal_linea sin leer varios archivos.",
+    "accion": "mapa_repo",
+    "args": {
+      "subruta": "src/pedidos"
+    }
+  },
+  {
+    "pensamiento": "Reproduzco el fallo de ISSUE-03 ejecutando tests/test_issue_03.py.",
+    "accion": "ejecutar_pruebas",
+    "args": {
+      "objetivo": "tests/test_issue_03.py"
+    }
+  },
+  {
+    "pensamiento": "Registro en mi memoria de notas la hipótesis y la ubicación exacta antes de editar.",
+    "accion": "anotar",
+    "args": {
+      "texto": "ISSUE-03 ubicado en src/pedidos/facturacion.py::calcular_subtotal_linea; causa: multiplicación binaria float (0.10*3=0.30000000000000004). Solución: Decimal(str(...)) con ROUND_HALF_UP a 0.01."
+    }
+  },
+  {
+    "pensamiento": "Edito src/pedidos/facturacion.py para importar Decimal y ROUND_HALF_UP y corregir calcular_subtotal_linea.",
+    "accion": "editar_archivo",
+    "args": {
+      "ruta": "src/pedidos/facturacion.py",
+      "antes": "from __future__ import annotations\n\n\ndef calcular_total_con_comision(",
+      "despues": "from __future__ import annotations\n\nfrom decimal import Decimal, ROUND_HALF_UP\n\n\ndef calcular_total_con_comision("
+    }
+  },
+  {
+    "pensamiento": "Reemplazo el cuerpo de calcular_subtotal_linea con aritmética Decimal exacta y redondeo comercial ROUND_HALF_UP.",
+    "accion": "editar_archivo",
+    "args": {
+      "ruta": "src/pedidos/facturacion.py",
+      "antes": "def calcular_subtotal_linea(precio_unitario: float, cantidad: float) -> float:\n    \"\"\"\n    Calcula el subtotal en soles de una línea de pedido con precisión de céntimos.\n    \"\"\"\n    return precio_unitario * cantidad",
+      "despues": "def calcular_subtotal_linea(precio_unitario: float, cantidad: float) -> float:\n    \"\"\"\n    Calcula el subtotal en soles de una línea de pedido con precisión de céntimos.\n    \"\"\"\n    subtotal = Decimal(str(precio_unitario)) * Decimal(str(cantidad))\n    return float(subtotal.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP))"
+    }
+  },
+  {
+    "pensamiento": "Verifico tests/test_issue_03.py para confirmar que el redondeo en céntimos pasa todos los casos.",
+    "accion": "ejecutar_pruebas",
+    "args": {
+      "objetivo": "tests/test_issue_03.py"
+    }
+  },
+  {
+    "pensamiento": "Consulto mis notas para resumir la resolución final.",
+    "accion": "leer_notas",
+    "args": {}
+  },
+  {
+    "pensamiento": "ISSUE-03 quedó resuelto con menos pasos y menos contexto que E2 gracias a mapa_repo() y notas.md.",
+    "final": "Corregí ISSUE-03 en src/pedidos/facturacion.py::calcular_subtotal_linea usando Decimal(str(...)) y ROUND_HALF_UP a 2 decimales. Pruebas tests/test_issue_03.py: 1 passed (0.30, 2.68, 1.01, 11.25 exactos)."
+  }
+]

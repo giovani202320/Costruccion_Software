@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    Note over Humano,Herramientas: Trayectoria — issue_03_memoria
+    actor Humano
+    participant Ejecutor
+    participant Politica as Política/Contrato
+    participant Herramientas
+    Humano->>Ejecutor: objetivo (Resuelve issues/ISSUE-03.md usando mapa_repo y memoria )
+    Ejecutor->>Herramientas: mapa_repo(src/pedidos)
+    Herramientas-->>Ejecutor: src/pedidos/dominio.py: class EstadoPedido() 
+    Ejecutor->>Herramientas: ejecutar_pruebas(tests/test_issue_03.py)
+    Herramientas-->>Ejecutor: F                                            
+    Ejecutor->>Herramientas: anotar(ISSUE-03 ubicado en src/pedi)
+    Herramientas-->>Ejecutor: OK: nota registrada (192 caracteres)
+    Ejecutor->>Herramientas: editar_archivo(src/pedidos/facturacion.py)
+    Herramientas-->>Ejecutor: OK: src/pedidos/facturacion.py modificado
+    Ejecutor->>Herramientas: editar_archivo(src/pedidos/facturacion.py)
+    Herramientas-->>Ejecutor: OK: src/pedidos/facturacion.py modificado
+    Ejecutor->>Herramientas: ejecutar_pruebas(tests/test_issue_03.py)
+    Herramientas-->>Ejecutor: .                                            
+    Ejecutor->>Herramientas: leer_notas()
+    Herramientas-->>Ejecutor: # Memoria de notas del agente
+    Ejecutor-->>Humano: FINAL (Corregí ISSUE-03 en src/pedidos/facturacion.py::calcula)

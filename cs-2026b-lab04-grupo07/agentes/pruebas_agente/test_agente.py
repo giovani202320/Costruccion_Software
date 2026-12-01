@@ -103,3 +103,24 @@ def test_humano_en_el_circuito_valida_s_o_n():
     assert veredicto.permitido is False
     assert veredicto.requirio_aprobacion is True
     assert "humano rechazó" in veredicto.motivo
+
+
+def test_herramienta_mapa_repo_y_memoria_de_notas(tmp_path: pathlib.Path):
+    """Verifica E4: mapa_repo() vía AST y memoria de pizarra anotar()/leer_notas()."""
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "modulo.py").write_text(
+        "class Tarifa:\n    def calcular(self, x):\n        return x\n\n"
+        "def redondear(precio, cantidad):\n    return precio * cantidad\n",
+        encoding="utf-8",
+    )
+    h = Herramientas(tmp_path)
+
+    mapa = h.mapa_repo("src")
+    assert "src/modulo.py" in mapa
+    assert "class Tarifa(calcular)" in mapa
+    assert "def redondear(precio, cantidad)" in mapa
+
+    assert h.leer_notas() == "(sin notas registradas)"
+    assert h.anotar("Hipótesis: redondear usa float en vez de Decimal").startswith("OK:")
+    notas = h.leer_notas()
+    assert "Hipótesis: redondear usa float en vez de Decimal" in notas
