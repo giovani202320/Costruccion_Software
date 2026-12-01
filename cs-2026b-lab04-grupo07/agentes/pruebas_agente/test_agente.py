@@ -124,3 +124,49 @@ def test_herramienta_mapa_repo_y_memoria_de_notas(tmp_path: pathlib.Path):
     assert h.anotar("Hipótesis: redondear usa float en vez de Decimal").startswith("OK:")
     notas = h.leer_notas()
     assert "Hipótesis: redondear usa float en vez de Decimal" in notas
+
+
+def test_orquestador_actor_critico_con_humano_en_el_circuito(tmp_path: pathlib.Path):
+    """Verifica E5/E6: HITL rechaza edición en el orquestador y mantiene el archivo intacto."""
+    from agentes.agente.modelos import ModeloGrabado
+    from agentes.orquestador import ejecutar_actor_critico
+
+    (tmp_path / "src").mkdir()
+    archivo = tmp_path / "src" / "catalogo.py"
+    archivo.write_text("STOCK_MIN = 0\n", encoding="utf-8")
+
+    modelos = {
+        "planificador": ModeloGrabado([{"pensamiento": "Plan.", "final": "1) Editar."}]),
+        "ejecutor_ronda_1": ModeloGrabado(
+            [
+                {
+                    "pensamiento": "Intento editar archivo.",
+                    "accion": "editar_archivo",
+                    "args": {
+                        "ruta": "src/catalogo.py",
+                        "antes": "STOCK_MIN = 0",
+                        "despues": "STOCK_MIN = 1",
+                    },
+                },
+                {"pensamiento": "Rechazado por humano.", "final": "No se aplicó el cambio."},
+            ]
+        ),
+        "revisor_ronda_1": ModeloGrabado(
+            [{"pensamiento": "Sin cambios.", "final": "APROBADO: rechazo humano respetado."}]
+        ),
+    }
+
+    res = ejecutar_actor_critico(
+        raiz=tmp_path,
+        objetivo="Cambiar STOCK_MIN",
+        modelos=modelos,
+        dir_trazas=tmp_path / "trazas",
+        prefijo_traza="hitl",
+        aprobar_edicion=lambda _args: False,
+    )
+    assert res["rondas"] == 1
+    assert res["aprobado"] is True
+    assert archivo.read_text(encoding="utf-8") == "STOCK_MIN = 0\n"
+    traza_ej = (tmp_path / "trazas" / "hitl_ejecutor_r1.jsonl").read_text(encoding="utf-8")
+    assert '"aprobada": false' in traza_ej
+
