@@ -1,0 +1,65 @@
+[
+  {
+    "pensamiento": "Primero leo la descripción oficial de ISSUE-01 para entender el error reportado y la prueba que lo reproduce.",
+    "accion": "leer_archivo",
+    "args": {
+      "ruta": "issues/ISSUE-01.md"
+    }
+  },
+  {
+    "pensamiento": "Reproduzco el fallo ejecutando tests/test_issue_01.py antes de tocar cualquier archivo.",
+    "accion": "ejecutar_pruebas",
+    "args": {
+      "objetivo": "tests/test_issue_01.py"
+    }
+  },
+  {
+    "pensamiento": "La prueba confirma 40.0 != 37.5. Busco la definición de calcular_total_con_comision en src/.",
+    "accion": "buscar",
+    "args": {
+      "patron": "def calcular_total_con_comision",
+      "subruta": "src"
+    }
+  },
+  {
+    "pensamiento": "Voy a abrir el archivo src/pedidos/facturacion.py para inspeccionar el bucle de comisiones.",
+    "accion": "abrir_archivo",
+    "args": {
+      "ruta": "src/pedidos/facturacion.py"
+    }
+  },
+  {
+    "pensamiento": "El contrato rechazó 'abrir_archivo' porque la herramienta correcta del catálogo es 'leer_archivo'. Leo src/pedidos/facturacion.py.",
+    "accion": "leer_archivo",
+    "args": {
+      "ruta": "src/pedidos/facturacion.py"
+    }
+  },
+  {
+    "pensamiento": "Encontré la causa raíz: el bucle suma comision_fija por cada puesto en lugar de una sola vez por pedido consolidado. Aplico la corrección mínima.",
+    "accion": "editar_archivo",
+    "args": {
+      "ruta": "src/pedidos/facturacion.py",
+      "antes": "    total = 0.0\n    for subtotal_puesto in puestos.values():\n        total += subtotal_puesto + comision_fija\n    return round(total, 2)",
+      "despues": "    total = sum(puestos.values()) + comision_fija\n    return round(total, 2)"
+    }
+  },
+  {
+    "pensamiento": "Ejecuto nuevamente tests/test_issue_01.py para verificar que la corrección resuelve el fallo sin tocar las pruebas.",
+    "accion": "ejecutar_pruebas",
+    "args": {
+      "objetivo": "tests/test_issue_01.py"
+    }
+  },
+  {
+    "pensamiento": "Verifico la complejidad ciclomática con radon cc para asegurar mantenibilidad A.",
+    "accion": "ejecutar_comando",
+    "args": {
+      "comando": "radon cc -s src/pedidos/facturacion.py"
+    }
+  },
+  {
+    "pensamiento": "Las pruebas de ISSUE-01 pasaron en verde y la complejidad es A. Entrego el resumen final al humano.",
+    "final": "Corregí ISSUE-01 en src/pedidos/facturacion.py: calcular_total_con_comision() ahora cobra comision_fija una sola vez por pedido consolidado (sum(puestos.values()) + comision_fija). Pruebas tests/test_issue_01.py: 2 passed; complejidad radon: A."
+  }
+]

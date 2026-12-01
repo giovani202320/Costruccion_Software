@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    Note over Humano,Herramientas: Trayectoria — issue_01_react
+    actor Humano
+    participant Ejecutor
+    participant Politica as Política/Contrato
+    participant Herramientas
+    Humano->>Ejecutor: objetivo (Resuelve issues/ISSUE-01.md sin modificar tests/. Herra)
+    Ejecutor->>Herramientas: leer_archivo(issues/ISSUE-01.md)
+    Herramientas-->>Ejecutor: # Issue #01: Un pedido a varios puestos cobra
+    Ejecutor->>Herramientas: ejecutar_pruebas(tests/test_issue_01.py)
+    Herramientas-->>Ejecutor: F.                                           
+    Ejecutor->>Herramientas: buscar(def calcular_total_con_comis)
+    Herramientas-->>Ejecutor: 1 coincidencia(s):
+    Ejecutor--xPolitica: decisión inválida (CONTRATO_INVALIDO)
+    Ejecutor->>Herramientas: leer_archivo(src/pedidos/facturacion.py)
+    Herramientas-->>Ejecutor: '''
+    Ejecutor->>Herramientas: editar_archivo(src/pedidos/facturacion.py)
+    Herramientas-->>Ejecutor: OK: src/pedidos/facturacion.py modificado
+    Ejecutor->>Herramientas: ejecutar_pruebas(tests/test_issue_01.py)
+    Herramientas-->>Ejecutor: ..                                           
+    Ejecutor->>Herramientas: ejecutar_comando(radon cc -s src/pedidos/fact)
+    Herramientas-->>Ejecutor: src/pedidos/facturacion.py
+    Ejecutor-->>Humano: FINAL (Corregí ISSUE-01 en src/pedidos/facturacion.py: calcula)

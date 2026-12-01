@@ -25,9 +25,7 @@ def calcular_total_con_comision(
         puesto = item["puesto"]
         puestos[puesto] = puestos.get(puesto, 0.0) + float(item["subtotal"])
 
-    total = 0.0
-    for subtotal_puesto in puestos.values():
-        total += subtotal_puesto + comision_fija
+    total = sum(puestos.values()) + comision_fija
     return round(total, 2)
 
 
