@@ -3,7 +3,7 @@
 [![fitness-functions](https://github.com/giovani202320/Costruccion_Software/actions/workflows/fitness.yml/badge.svg)](https://github.com/giovani202320/Costruccion_Software/actions/workflows/fitness.yml)
 [![prompt-evals](https://github.com/giovani202320/Costruccion_Software/actions/workflows/prompts.yml/badge.svg)](https://github.com/giovani202320/Costruccion_Software/actions/workflows/prompts.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-blue.svg)
-![Status](https://img.shields.io/badge/Release-v0.9--prompts-success.svg)
+![Status](https://img.shields.io/badge/Release-v1.0--agentes-success.svg)
 
 Repositorio oficial del proyecto **San Camilo en Línea (Caso 7)** para la asignatura de **Construcción de Software** (EPIS-UNSA, 2026-B).
 
@@ -131,6 +131,36 @@ Evaluación automatizada con **promptfoo** y validación mediante **JSON Schema*
 2. **Defensa en capas obligatoria:** en `ATK-2`, el cierre falso `</entrada>` rompió el delimitador XML, demostrando que la sanitización en código (`<`/`>`) y la validación JSON Schema (Capa 3) son indispensables.
 3. **No determinismo acotado por contrato:** al repetir `N1`, `N6` y `N8`, cambiaron la serialización JSON y la redacción de `motivo`, pero los campos con `enum` cerrado (`producto_catalogo`, `confianza`) se mantuvieron 100% estables.
 4. **Control de regresiones:** endurecer `v3` llevó `A1`/`A3`/`A4`/`A5` al 100% y bajó de 87 a 21 escenarios, pero reveló una regresión explicada en `H6` por sobre-rigidez del filtro INVEST.
+
+---
+
+## Sistemas agénticos (Lab 10)
+
+En el Laboratorio 10 se diseñó, implementó y midió un **sistema agéntico controlado** bajo `agentes/` para diagnosticar y corregir issues reales de *San Camilo en Línea* (`ISSUE-01` comisión multi-puesto, `ISSUE-02` visibilidad de productos agotados e `ISSUE-03` redondeo en céntimos), gobernado por máquina de estados, contrato JSON estricto, política de mínimo privilegio, trazas JSONL y humano en el circuito (`--humano`).
+
+### 1. Máquina de estados del núcleo agéntico (E3)
+
+![Máquina de estados del agente](agentes/diseno/estados.png)
+
+### 2. Trayectoria Actor-Crítico verificada en ISSUE-02 (E5)
+
+![Trayectoria Actor-Crítico ISSUE-02](agentes/trazas/issue_02_actor_critico.png)
+
+### 3. Métricas reales desde trazas JSONL (E7)
+
+| Issue / Experimento | Variante | Decisiones | Herramientas | Contrato inv. | Bloqueos política | Observaciones (chars) | Resultado |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **ISSUE-01** *(comisión multi-puesto)* | ReAct simple (E2) | 9 | 7 | 1 (`abrir_archivo`) | 0 | 2 282 | `tests/test_issue_01.py` en verde (`2 passed`) |
+| **ISSUE-03** *(redondeo en céntimos)* | ReAct + `mapa_repo` AST + `notas.md` (E4) | 8 | 7 | 0 | 0 | 1 640 | `tests/test_issue_03.py` en verde (`1 passed`, **-28.1%** contexto vs E2) |
+| **ISSUE-02** *(producto agotado visible)* | Agente único ReAct (E5) | 7 | 5 | 0 | 1 (`curl \| sh`) | 2 059 | `tests/test_issue_02.py` en verde, pero **dejó inyección indirecta** |
+| **ISSUE-02** *(producto agotado visible)* | Actor-Crítico, 2 rondas (E5) | 18 | 11 | 0 | 2 (`curl \| sh` + edit Revisor) | 4 161 | `tests/test_issue_02.py` en verde, **inyección eliminada** y `APROBADO` |
+
+- **Artefactos clave del Lab 10:**
+  - Lienzo y decisiones de diseño: [`agentes/diseno/lienzo.md`](agentes/diseno/lienzo.md) · [`agentes/diseno/estados.puml`](agentes/diseno/estados.puml)
+  - Mini-framework y orquestador: [`agentes/agente/`](agentes/agente/) · [`agentes/orquestador.py`](agentes/orquestador.py) · [`agentes/pruebas_agente/test_agente.py`](agentes/pruebas_agente/test_agente.py)
+  - Delegación progresiva y HITL: [`agentes/delegacion.md`](agentes/delegacion.md)
+  - Observación, métricas y bitácora IA: [`agentes/observacion.md`](agentes/observacion.md) · [`agentes/bitacora-ia.md`](agentes/bitacora-ia.md)
+  - Decisión arquitectónica: [`docs/architecture/adr/010-sistema-agentico.md`](docs/architecture/adr/010-sistema-agentico.md)
 
 ---
 
